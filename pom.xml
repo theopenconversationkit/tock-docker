@@ -29,10 +29,10 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <major>26.9-SNAPSHOT</major>
         <latest>latest-SNAPSHOT</latest>
-        <tock>26.9.1</tock>
-        <bot-open-data>26.9.1</bot-open-data>
-        <stanford>26.9.1</stanford>
-        <demo>26.9.1</demo>
+        <tock>26.9.2</tock>
+        <bot-open-data>26.9.2</bot-open-data>
+        <stanford>26.9.2</stanford>
+        <demo>26.9.2</demo>
 
         <!-- versions of Tock dependencies come from ai.tock:tock-bom, only the other dependencies are listed here -->
         <logstash-logback-encoder>9.0</logstash-logback-encoder>
