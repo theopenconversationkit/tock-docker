@@ -95,7 +95,7 @@ fun Page.sentenceCard(text: String): Locator =
 
 /** Creates an intent from the card (compass button "Create new Intent"); it is associated with the sentence. */
 fun Page.createIntentFromSentence(card: Locator, intentName: String) {
-    card.locator("button.lineFirstButtonRetract:has(nb-icon[icon=\"compass\"])").click()
+    card.locator("button:has(nb-icon[icon=\"compass\"])").click()
     val dialog = locator("nb-dialog-container")
     dialog.locator("input[name=\"label\"]").fill(intentName)
     dialog.locator("input[name=\"name\"]").fill(intentName)
