@@ -90,6 +90,34 @@ And then you can test:
 - [Open WebUI](https://openwebui.com/) at http://localhost:3000 - you have to create and admin account
 - A demo of [Tock React Kit](https://github.com/theopenconversationkit/tock-react-kit) at http://localhost:3001
 
+### Use LiteLLM with the Gen AI features: docker-compose-litellm-only.yml
+
+[LiteLLM](https://docs.litellm.ai/) exposes models of other providers (here the Ollama of the host) through an
+OpenAI compatible API, to use them in Tock with the *OpenAI* provider. Run it with a RAG stack:
+
+```sh
+    mkdir -p scripts/litellm && curl -o scripts/litellm/config.yaml https://raw.githubusercontent.com/theopenconversationkit/tock-docker/master/scripts/litellm/config.yaml
+    curl -o docker-compose-litellm-only.yml https://raw.githubusercontent.com/theopenconversationkit/tock-docker/master/docker-compose-litellm-only.yml
+    docker compose -f docker-compose-rag-pgvector.yml -f docker-compose-litellm-only.yml up -d
+```
+
+The models are listed in `scripts/litellm/config.yaml` (by default `qwen2.5-16k` and `mxbai-embed-large`, as in the
+[RAG tutorial](https://doc.tock.ai/tock/master/getting-started/rag-tutorial.html)). In the Gen AI settings of
+Tock Studio, choose the *OpenAI* provider with:
+
+- Api key: `sk-tock-litellm` (or the value of `LITELLM_MASTER_KEY`)
+- Base url: `http://litellm:4000/v1`
+- Model name: the `model_name` of the model in `scripts/litellm/config.yaml`
+
+For an embedding model that is not an OpenAI model, check the *Check embedding context length* option (Tock 26.9.3 and later)
+(`check_embedding_ctx_length` in the indexing tool configuration):
+
+- with a LiteLLM model of the `ollama/` provider, as in the default configuration, LiteLLM turns the tokens sent by
+  Tock back into texts: the option can stay activated;
+- with a model of the `openai/`, `azure/` or `hosted_vllm/` provider (an OpenAI compatible server such as vLLM or TEI),
+  LiteLLM forwards the tokens of the OpenAI tokenizer as is: deactivate the option, otherwise the model receives tokens
+  it cannot read (errors, or a poor similarity search).
+
 ### Run the Open Data Bot example: docker-compose-bot-open-data.yml
 
 This docker-compose file starts the NLP stack with the [Open Data Bot](https://github.com/theopenconversationkit/tock-bot-open-data).

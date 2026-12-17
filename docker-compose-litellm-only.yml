@@ -1,0 +1,21 @@
+# LiteLLM proxy (https://docs.litellm.ai/): an OpenAI compatible API in front of other model providers,
+# here the Ollama of the host, to use them in Tock with the OpenAI provider.
+# The models are listed in scripts/litellm/config.yaml.
+#
+# Run it with a RAG stack, so that the Tock services reach it at http://litellm:4000/v1:
+#   docker compose -f docker-compose-rag-pgvector.yml -f docker-compose-litellm-only.yml up -d
+
+services:
+  litellm:
+    image: "ghcr.io/berriai/litellm:${LITELLM:-v1.114.0}"
+    # Reach the services of the host (e.g. Ollama) at host.docker.internal, also on Linux
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # API key to set in the Tock settings (OpenAI provider)
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY:-sk-tock-litellm}
+    volumes:
+      - ./scripts/litellm/config.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    ports:
+      - "4000:4000"
