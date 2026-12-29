@@ -1,3 +1,4 @@
+# WARNING: for development only (default passwords, no TLS). See "Run images" in the README before any deployment.
 # WARNING to run this you need to ensure that vm.max_map_count is correctly configured
 # See https://opensearch.org/docs/latest/install-and-configure/install-opensearch/docker#important-host-settings
 # We recommande having at least 40Gb free space on your disk to prevent this error : https://stackoverflow.com/a/67767478

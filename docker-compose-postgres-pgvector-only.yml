@@ -1,3 +1,4 @@
+# WARNING: for development only (default passwords, no TLS). See "Run images" in the README before any deployment.
 # Copy from https://github.com/langfuse/langfuse/blob/main/docker-compose.yml
 
 version: "3"
