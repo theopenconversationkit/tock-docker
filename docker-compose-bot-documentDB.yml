@@ -84,7 +84,7 @@ services:
 #      - botadminverticle_base_href=/bot/admin
       - JAVA_ARGS=$ENV_JAVA_ARGS
     ports:
-      - "80:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:80:8080"
     volumes:
       - ./ssl:/ssl
     restart: always
@@ -112,7 +112,7 @@ services:
 #      - tock_database_log_level=warn
       - JAVA_ARGS=$ENV_JAVA_ARGS
     ports:
-      - "8888:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:8888:8080"
     volumes:
       - ./ssl:/ssl
     restart: always
@@ -142,7 +142,7 @@ services:
 #      - tock_database_log_level=warn
       - JAVA_ARGS=$ENV_JAVA_ARGS
     ports:
-      - "8080:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:8080:8080"
     volumes:
       - ./ssl:/ssl
     restart: always

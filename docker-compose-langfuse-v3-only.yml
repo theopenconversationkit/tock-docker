@@ -59,7 +59,7 @@ services:
       - minio
       - redis
     ports:
-      - "3000:3000"
+      - "${BIND_ADDRESS:-127.0.0.1}:3000:3000"
     environment:
       <<: *langfuse_env
       NEXTAUTH_SECRET: mysecret
@@ -96,7 +96,7 @@ services:
   langfuse_postgres:
     image: "${PLATFORM}pgvector/pgvector:pg16"
     ports:
-      - 5439:5432
+      - "${BIND_ADDRESS:-127.0.0.1}:5439:5432"
     restart: always
     environment:
       - POSTGRES_DB=langfuse

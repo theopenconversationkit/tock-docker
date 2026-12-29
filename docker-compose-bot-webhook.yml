@@ -5,7 +5,7 @@ services:
     volumes:
       - tockmongo:/data/db
     ports:
-      - "27017:27017"
+      - "${BIND_ADDRESS:-127.0.0.1}:27017:27017"
     command: --bind_ip_all --port 27017 --replSet "tock"
     healthcheck:
       test: [ "CMD-SHELL", "mongosh --host mongo:27017 --quiet --eval 'try { rs.status() } catch(e) { quit(1) }'" ]
@@ -21,7 +21,7 @@ services:
     volumes:
       - tockmongo2:/data/db
     ports:
-      - "27018:27018"
+      - "${BIND_ADDRESS:-127.0.0.1}:27018:27018"
     command: --bind_ip_all --port 27018 --replSet "tock"
     healthcheck:
       test: [ "CMD-SHELL", "mongosh --host mongo2:27018 --quiet --eval 'try { rs.status() } catch(e) { quit(1) }'" ]
@@ -38,7 +38,7 @@ services:
     volumes:
       - tockmongo3:/data/db
     ports:
-      - "27019:27019"
+      - "${BIND_ADDRESS:-127.0.0.1}:27019:27019"
     command: --bind_ip_all --port 27019 --replSet "tock"
     healthcheck:
       test: [ "CMD-SHELL", "mongosh --host mongo3:27019 --quiet --eval 'try { rs.status() } catch(e) { quit(1) }'" ]
@@ -129,7 +129,7 @@ services:
 #      - tock_service_log_level=info
 #      - tock_database_log_level=warn
     ports:
-      - "80:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:80:8080"
 
   nlp_api:
     image: "tock/nlp_api:${TAG}"
@@ -153,7 +153,7 @@ services:
 #      - tock_service_log_level=info
 #      - tock_database_log_level=warn
     ports:
-      - "8888:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:8888:8080"
 
   bot_api:
     image: "tock/bot_api:${TAG}"
@@ -179,7 +179,7 @@ services:
 #      - tock_service_log_level=info
 #      - tock_database_log_level=warn
     ports:
-      - "8080:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:8080:8080"
 
   demo_api_webhook:
     image: "tock/bot_api_webhook:${TAG}"
@@ -191,7 +191,7 @@ services:
 #      - tock_service_log_level=info
 #      - tock_database_log_level=warn
     ports:
-      - "8887:8887"
+      - "${BIND_ADDRESS:-127.0.0.1}:8887:8887"
 
   open_web_ui:
     image: "ghcr.io/open-webui/open-webui:main"
@@ -206,7 +206,7 @@ services:
       - OPENAI_API_BASE_URL=http://bot_api:8080/io/app/new_assistant/openai
       - ENABLE_FORWARD_USER_INFO_HEADERS=true
     ports:
-      - "3000:3000"
+      - "${BIND_ADDRESS:-127.0.0.1}:3000:3000"
     volumes:
       - openwebui_data:/app/backend/data
 
@@ -219,7 +219,7 @@ services:
       - PORT=3001
       - WEB_CONNECTOR_PATH=io/app/new_assistant/web
     ports:
-      - "3001:3001"
+      - "${BIND_ADDRESS:-127.0.0.1}:3001:3001"
 
 
 volumes:

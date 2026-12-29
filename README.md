@@ -23,6 +23,24 @@ dos2unix ./scripts/setup.sh
 
 Install mongosh: [https://mongodb.com/docs/mongodb-shell/](https://mongodb.com/docs/mongodb-shell/)
 
+### Network exposure
+
+These docker-compose files are meant for development: databases without authentication, default passwords, no TLS.
+The ports are therefore published on `127.0.0.1` only.
+
+To reach the services from another machine, set `BIND_ADDRESS` in the `.env` file (or in the environment):
+
+```sh
+BIND_ADDRESS=0.0.0.0
+```
+
+This applies to all the ports of the stack, including the ones of the databases (only the Traefik dashboard and some
+Langfuse ports always stay on localhost): do it on a trusted network only.
+
+On Linux, a container cannot reach the ports published on `127.0.0.1` through `host.docker.internal`. To call a
+service of another stack (Langfuse for example) that way, set `BIND_ADDRESS` to the address of the Docker bridge
+(usually `172.17.0.1`) for that other stack.
+
 ### Run the NLP stack: docker-compose.yml
 
 ```sh 

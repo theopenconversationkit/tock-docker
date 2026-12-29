@@ -7,7 +7,7 @@ services:
     volumes:
       - tockmongo:/data/db
     ports:
-      - "27017:27017"
+      - "${BIND_ADDRESS:-127.0.0.1}:27017:27017"
     command: --bind_ip_all --port 27017 --replSet "tock"
 
   mongo2:
@@ -17,7 +17,7 @@ services:
     volumes:
       - tockmongo2:/data/db
     ports:
-      - "27018:27018"
+      - "${BIND_ADDRESS:-127.0.0.1}:27018:27018"
     command: --bind_ip_all --port 27018 --replSet "tock"
 
   mongo3:
@@ -28,7 +28,7 @@ services:
     volumes:
       - tockmongo3:/data/db
     ports:
-      - "27019:27019"
+      - "${BIND_ADDRESS:-127.0.0.1}:27019:27019"
     command: --bind_ip_all --port 27019 --replSet "tock"
 
   mongo-setup:
@@ -98,7 +98,7 @@ services:
 #      - tock_service_log_level=info
 #      - tock_database_log_level=warn
     ports:
-      - "80:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:80:8080"
 
   nlp_api:
     image: "tock/nlp_api:${TAG}"
@@ -118,7 +118,7 @@ services:
 #      - tock_service_log_level=info
 #      - tock_database_log_level=warn
     ports:
-      - "8888:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:8888:8080"
 
   bot_open_data:
     image: "tock/bot_open_data:${TAG}"
@@ -139,7 +139,7 @@ services:
 #      - tock_service_log_level=info
 #      - tock_database_log_level=warn
     ports:
-      - "8080:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:8080:8080"
 
 volumes:
   tockmongo:

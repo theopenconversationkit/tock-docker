@@ -6,7 +6,7 @@ services:
     hostname: 127.0.0.1
     image: pgvector/pgvector:pg16
     ports:
-      - 5433:5432
+      - "${BIND_ADDRESS:-127.0.0.1}:5433:5432"
     restart: always
     environment:
       - POSTGRES_DB=postgres

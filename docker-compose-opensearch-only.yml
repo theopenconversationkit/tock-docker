@@ -26,8 +26,8 @@ services:
     volumes:
       - opensearch-data1:/usr/share/opensearch/data
     ports:
-      - 9200:9200
-      - 9600:9600 # required for Performance Analyzer
+      - "${BIND_ADDRESS:-127.0.0.1}:9200:9200"
+      - "${BIND_ADDRESS:-127.0.0.1}:9600:9600" # required for Performance Analyzer
     networks:
       - opensearch-net
 
@@ -55,7 +55,7 @@ services:
   opensearch-dashboards:
     image: "${PLATFORM}opensearchproject/opensearch-dashboards:${OPENSEARCH}"
     ports:
-      - 5601:5601
+      - "${BIND_ADDRESS:-127.0.0.1}:5601:5601"
     expose:
       - "5601"
     environment:
