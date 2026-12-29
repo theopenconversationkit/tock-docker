@@ -1,3 +1,4 @@
+# WARNING: for development only (default passwords, no TLS). See "Run images" in the README before any deployment.
 # LiteLLM proxy (https://docs.litellm.ai/): an OpenAI compatible API in front of other model providers,
 # here the Ollama of the host, to use them in Tock with the OpenAI provider.
 # The models are listed in scripts/litellm/config.yaml.
@@ -18,4 +19,4 @@ services:
       - ./scripts/litellm/config.yaml:/app/config.yaml:ro
     command: ["--config", "/app/config.yaml", "--port", "4000"]
     ports:
-      - "4000:4000"
+      - "${BIND_ADDRESS:-127.0.0.1}:4000:4000"

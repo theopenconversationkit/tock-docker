@@ -1,3 +1,4 @@
+# WARNING: for development only (default passwords, no TLS). See "Run images" in the README before any deployment.
 # Copy from https://github.com/langfuse/langfuse/blob/main/docker-compose.yml
 
 version: "3"
@@ -6,7 +7,7 @@ services:
     hostname: 127.0.0.1
     image: pgvector/pgvector:pg16
     ports:
-      - 5433:5432
+      - "${BIND_ADDRESS:-127.0.0.1}:5433:5432"
     restart: always
     environment:
       - POSTGRES_DB=postgres

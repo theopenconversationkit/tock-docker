@@ -1,3 +1,4 @@
+# WARNING: for development only (default passwords, no TLS). See "Run images" in the README before any deployment.
 version: '3'
 
 services:
@@ -7,7 +8,7 @@ services:
     volumes:
       - tockmongo:/data/db
     ports:
-      - "27017:27017"
+      - "${BIND_ADDRESS:-127.0.0.1}:27017:27017"
     command: --bind_ip_all --port 27017 --replSet "tock"
 
   mongo2:
@@ -17,7 +18,7 @@ services:
     volumes:
       - tockmongo2:/data/db
     ports:
-      - "27018:27018"
+      - "${BIND_ADDRESS:-127.0.0.1}:27018:27018"
     command: --bind_ip_all --port 27018 --replSet "tock"
 
   mongo3:
@@ -28,7 +29,7 @@ services:
     volumes:
       - tockmongo3:/data/db
     ports:
-      - "27019:27019"
+      - "${BIND_ADDRESS:-127.0.0.1}:27019:27019"
     command: --bind_ip_all --port 27019 --replSet "tock"
 
   mongo-setup:

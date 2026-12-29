@@ -1,3 +1,4 @@
+# WARNING: for development only (default passwords, no TLS). See "Run images" in the README before any deployment.
 version: '3'
 
 # Adapted from docker-compose-bot.yml with a Traefik reverse proxy.
@@ -5,7 +6,6 @@ version: '3'
 # - Forward trafic by hosts/paths rather than ports (port redirection no more required)
 # - Setup HTTPs/TLS (eg. using Let's Encrypt)
 # - Balance trafic over multiple service instances
-# - Register to Traefik Pilot to enable metrics etc.
 # Once up and running, visit:
 # - http://localhost:8080 for reverse proxy dashboard
 # - http://localhost:8080/api/rawdata for reverse proxy raw data
@@ -20,7 +20,7 @@ services:
     volumes:
       - tockmongo:/data/db
     ports:
-      - "27017:27017"
+      - "${BIND_ADDRESS:-127.0.0.1}:27017:27017"
     command: --bind_ip_all --port 27017 --replSet "tock"
 
   mongo2:
@@ -30,7 +30,7 @@ services:
     volumes:
       - tockmongo2:/data/db
     ports:
-      - "27018:27018"
+      - "${BIND_ADDRESS:-127.0.0.1}:27018:27018"
     command: --bind_ip_all --port 27018 --replSet "tock"
 
   mongo3:
@@ -41,7 +41,7 @@ services:
     volumes:
       - tockmongo3:/data/db
     ports:
-      - "27019:27019"
+      - "${BIND_ADDRESS:-127.0.0.1}:27019:27019"
     command: --bind_ip_all --port 27019 --replSet "tock"
 
   mongo-setup:
@@ -74,8 +74,6 @@ services:
       - tock_mongo_url=mongodb://mongo:27017,mongo2:27018,mongo3:27019/?replicaSet=tock
       - tock_env=prod
       - JAVA_ARGS=-Xmx1g -XX:MaxMetaspaceSize=256m
-    labels:
-      - traefik.enable=false # No incoming traffic, therefore no need for reverse proxy
 
   duckling:
     image: "tock/duckling:${TAG}"
@@ -110,8 +108,11 @@ services:
       #remove this in production
       - tock_https_env=false
       - botadminverticle_body_limit=-1
-    ports:
+    expose:
       - "8080"
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.admin-web.loadbalancer.server.port=8080
 
   nlp_api:
     image: "tock/nlp_api:${TAG}"
@@ -127,8 +128,11 @@ services:
       - tock_web_use_default_cors_handler=true
       - tock_web_use_default_cors_handler_with_credentials=false
       - tock_web_use_default_cors_handler_url=*
-    ports:
+    expose:
       - "8080"
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.nlp-api.loadbalancer.server.port=8080
 
   bot_api:
     image: "tock/bot_api:${TAG}"
@@ -142,21 +146,24 @@ services:
       - tock_nlp_service_url=http://nlp_api:8080
       - tock_env=integ
       - tock_websocket_enabled=true
-    ports:
+    expose:
       - "8080"
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.bot-api.loadbalancer.server.port=8080
 
   reverse-proxy:
-    image: traefik:v2.3
+    image: traefik:v3.8
     command:
 #      - "--log.level=DEBUG"
       - "--api.insecure=true"
       - "--providers.docker=true"
-      - "--providers.docker.exposedByDefault=true"
+      - "--providers.docker.exposedByDefault=false" # Only the services with the label traefik.enable=true are routed
       - "--providers.docker.defaultRule=Host(`{{ normalize .Name }}.localhost`)" # eg. 'admin-web-tock-docker.localhost'
       - "--entrypoints.web.address=:80"
     ports:
-      - "80:80"
-      - "8080:8080" # The Web UI (enabled by --api.insecure=true)
+      - "${BIND_ADDRESS:-127.0.0.1}:80:80"
+      - "127.0.0.1:8080:8080" # The Web UI (enabled by --api.insecure=true), without authentication: keep it on localhost
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 

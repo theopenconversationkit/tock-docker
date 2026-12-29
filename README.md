@@ -10,6 +10,17 @@ Several docker files are available in the [Docker Hub](https://hub.docker.com/r/
 
 This project contains the source to build and deploy the docker files, and also provides docker-compose files for the whole Tock stack.
 
+> [!WARNING]
+> **These docker-compose files are for development and testing only. Do not use them as is in production.**
+>
+> They favor a quick start over security: MongoDB runs without authentication, passwords and secrets are public
+> default values, and traffic is not encrypted (no TLS).
+>
+> Before any deployment beyond your own machine, at least:
+> - enable authentication on the databases, and do not publish their ports
+> - replace all the default passwords, keys and secrets, and keep them out of git
+> - serve Tock over HTTPS, and remove `tock_https_env=false`
+> - pin the versions of the images, and keep them up to date
 
 ### Windows users
 
@@ -22,6 +33,23 @@ dos2unix ./scripts/setup.sh
 ### Prerequisite
 
 Install mongosh: [https://mongodb.com/docs/mongodb-shell/](https://mongodb.com/docs/mongodb-shell/)
+
+### Network exposure
+
+The ports are published on `127.0.0.1` only, as these stacks are not secured (see the warning above).
+
+To reach the services from another machine, set `BIND_ADDRESS` in the `.env` file (or in the environment):
+
+```sh
+BIND_ADDRESS=0.0.0.0
+```
+
+This applies to all the ports of the stack, including the ones of the databases (only the Traefik dashboard and some
+Langfuse ports always stay on localhost): do it on a trusted network only.
+
+On Linux, a container cannot reach the ports published on `127.0.0.1` through `host.docker.internal`. To call a
+service of another stack (Langfuse for example) that way, set `BIND_ADDRESS` to the address of the Docker bridge
+(usually `172.17.0.1`) for that other stack.
 
 ### Run the NLP stack: docker-compose.yml
 

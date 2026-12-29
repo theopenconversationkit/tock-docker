@@ -1,3 +1,4 @@
+# WARNING: for development only (default passwords, no TLS). See "Run images" in the README before any deployment.
 # WARNING to run this you need to ensure that vm.max_map_count is correctly configured
 # See https://opensearch.org/docs/latest/install-and-configure/install-opensearch/docker#important-host-settings
 # We recommande having at least 40Gb free space on your disk to prevent this error : https://stackoverflow.com/a/67767478
@@ -12,7 +13,7 @@ services:
     volumes:
       - tockmongo:/data/db
     ports:
-      - "27017:27017"
+      - "${BIND_ADDRESS:-127.0.0.1}:27017:27017"
     command: --bind_ip_all --port 27017 --replSet "tock"
 
   mongo2:
@@ -22,7 +23,7 @@ services:
     volumes:
       - tockmongo2:/data/db
     ports:
-      - "27018:27018"
+      - "${BIND_ADDRESS:-127.0.0.1}:27018:27018"
     command: --bind_ip_all --port 27018 --replSet "tock"
 
   mongo3:
@@ -33,7 +34,7 @@ services:
     volumes:
       - tockmongo3:/data/db
     ports:
-      - "27019:27019"
+      - "${BIND_ADDRESS:-127.0.0.1}:27019:27019"
     command: --bind_ip_all --port 27019 --replSet "tock"
 
   mongo-setup:
@@ -125,7 +126,7 @@ services:
       - tock_gen_ai_orchestrator_vector_store_provider=OpenSearch
 #      - tock_database_log_level=warn
     ports:
-      - "80:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:80:8080"
 
   nlp_api:
     image: "${PLATFORM}tock/nlp_api:${TAG}"
@@ -147,7 +148,7 @@ services:
 #      - tock_service_log_level=info
 #      - tock_database_log_level=warn
     ports:
-      - "8888:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:8888:8080"
 
   bot_api:
     image: "${PLATFORM}tock/bot_api:${TAG}"
@@ -174,7 +175,7 @@ services:
 #      - tock_service_log_level=info
 #      - tock_database_log_level=warn
     ports:
-      - "8080:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:8080:8080"
 
   opensearch-node1:
     image: "${PLATFORM}opensearchproject/opensearch:${OPENSEARCH}"
@@ -196,8 +197,8 @@ services:
     volumes:
       - opensearch-data1:/usr/share/opensearch/data
     ports:
-      - 9200:9200
-      - 9600:9600 # required for Performance Analyzer
+      - "${BIND_ADDRESS:-127.0.0.1}:9200:9200"
+      - "${BIND_ADDRESS:-127.0.0.1}:9600:9600" # required for Performance Analyzer
 
   opensearch-node2:
     image: "${PLATFORM}opensearchproject/opensearch:${OPENSEARCH}"
@@ -222,7 +223,7 @@ services:
   opensearch-dashboards:
     image: "${PLATFORM}opensearchproject/opensearch-dashboards:${OPENSEARCH}"
     ports:
-      - 5601:5601
+      - "${BIND_ADDRESS:-127.0.0.1}:5601:5601"
     expose:
       - "5601"
     environment:
@@ -234,7 +235,7 @@ services:
       - "host.docker.internal:host-gateway"
     image: "${PLATFORM}tock/gen-ai-orchestrator-server:${TAG}"
     ports:
-      - "8000:8000"
+      - "${BIND_ADDRESS:-127.0.0.1}:8000:8000"
     environment:
       tock_gen_ai_orchestrator_application_environment: DEV
       tock_gen_ai_orchestrator_em_provider_timeout: 120
